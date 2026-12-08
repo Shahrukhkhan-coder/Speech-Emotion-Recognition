@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+python-multipart
+tensorflow
+librosa
+numpy
+soundfile
+# The saved scaler.pkl and label_encoder.pkl were created with scikit-learn 1.6.1.
+scikit-learn

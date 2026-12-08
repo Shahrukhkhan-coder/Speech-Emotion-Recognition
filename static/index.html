@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Speech Emotion Recognition</title>
+<meta name="description" content="Upload or record a short voice clip and see which emotion the model hears.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232E2A6B'/%3E%3Cpath d='M7 16h2M12 11v10M17 7v18M22 11v10M27 16h-2' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css">
+<script type="module" src="/static/js/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#analyze">Skip to the analyzer</a>
+<header class="top"><div class="wrap bar">
+  <a class="brand" href="#top"><span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 16h2M11 11v10M16 6v20M21 11v10M27 16h-2" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></span><span>Speech Emotion <em>Recognition</em></span></a>
+  <nav aria-label="Sections"><a href="#analyze">Analyze</a><a href="#how">How it works</a><a href="#about">About the model</a></nav>
+  <span class="pill" id="status" role="status"><i class="dot wait"></i><span>Checking…</span></span>
+</div></header>
+
+<main id="top">
+<section class="wrap hero">
+  <div class="hcopy"><span class="badge">AI voice analysis</span>
+    <h1 class="serif">Hear the <span>feeling</span> behind the voice.</h1>
+    <p class="lead">Upload a clip, record your voice, or try a sample. A deep-learning model estimates whether the speaker sounds angry, disgusted, fearful, happy, neutral or sad.</p>
+    <div class="row"><a class="btn p lg" href="#analyze">Analyze a voice <span data-icon="arrow"></span></a><a class="btn lg" href="#how">How it works</a></div></div>
+  <div class="voice" id="voice" aria-hidden="true"></div>
+</section>
+
+<section class="wrap analyzer" id="analyze">
+  <div class="card" id="inputCard">
+    <div class="chead"><span class="step">1</span><h2>Choose audio</h2></div>
+    <div class="tabs" role="tablist" aria-label="Audio source">
+      <button type="button" role="tab" id="tab-upload" aria-controls="panel-upload" aria-selected="true" data-tab="upload"><span data-icon="upload"></span>Upload</button>
+      <button type="button" role="tab" id="tab-record" aria-controls="panel-record" aria-selected="false" tabindex="-1" data-tab="record"><span data-icon="mic"></span>Record</button>
+      <button type="button" role="tab" id="tab-samples" aria-controls="panel-samples" aria-selected="false" tabindex="-1" data-tab="samples"><span data-icon="wave"></span>Samples</button>
+    </div>
+    <div id="panel-upload" role="tabpanel" aria-labelledby="tab-upload">
+      <button type="button" class="drop" id="drop"><span class="dic" data-icon="upload"></span><b>Drop a .wav file here</b><span>or <u>browse your files</u> · up to <span id="maxMb">10</span> MB</span></button>
+      <input type="file" id="file" accept=".wav,audio/wav,audio/x-wav" hidden>
+    </div>
+    <div id="panel-record" role="tabpanel" aria-labelledby="tab-record" hidden>
+      <div class="rec"><button type="button" class="recbtn" id="recBtn" aria-label="Start recording"><span data-icon="mic"></span></button>
+        <div class="recinfo"><b id="recTime">0:00</b><span id="recHint">Tap the microphone and speak naturally for 3–4 seconds (10 s max).</span><div class="meter" aria-hidden="true"><i id="recMeter"></i></div></div></div>
+      <p class="note" id="recMsg" role="status"></p>
+    </div>
+    <div id="panel-samples" role="tabpanel" aria-labelledby="tab-samples" hidden>
+      <p class="note">Short clips that came with this project. Pick one, then analyze it. The dataset label is shown after the result.</p>
+      <div class="samples" id="samples"></div>
+    </div>
+    <div class="clip" id="clip" hidden>
+      <div class="cliphead"><span class="cname" id="clipName"></span><button type="button" class="x" id="clipRemove" aria-label="Remove this audio"><span data-icon="x"></span></button></div>
+      <div class="wavewrap"><canvas id="wave" role="img" aria-label="Waveform of the selected audio. Click to seek."></canvas></div>
+      <div class="ctrl"><button type="button" class="round" id="playBtn" aria-label="Play"><span data-icon="play"></span></button><span class="time" id="clipTime">0:00 / 0:00</span><span class="legend"><i></i>Part analyzed by the model</span></div>
+      <p class="note" id="clipNote"></p>
+      <button type="button" class="btn p lg full" id="analyzeBtn">Analyze emotion <span data-icon="arrow"></span></button>
+      <audio id="player" preload="auto"></audio>
+    </div>
+  </div>
+  <div class="card" id="outCard"><div class="chead"><span class="step">2</span><h2>Result</h2></div><div id="out" aria-live="polite"></div></div>
+</section>
+
+<section class="wrap" id="histSec" hidden><h3 class="sh">Recent analyses <small>this browser tab only</small></h3><div class="hist" id="hist"></div></section>
+
+<section class="wrap sect" id="how"><h2 class="serif">How it works</h2>
+  <ol class="steps">
+    <li><span class="n">01</span><h3>Your audio</h3><p>A WAV clip you upload, record or pick. The model listens to the part from 0.5 s to 3.5 s.</p></li>
+    <li><span class="n">02</span><h3>Voice features</h3><p>For every moment it measures 40 MFCCs, 12 chroma values and 128 mel-spectrogram bands: 180 numbers per time step.</p></li>
+    <li><span class="n">03</span><h3>Neural network</h3><p>Three convolutional blocks, two bidirectional LSTM layers and dense layers read how those features change over time.</p></li>
+    <li><span class="n">04</span><h3>Six probabilities</h3><p>The output is a score for Angry, Disgust, Fear, Happy, Neutral and Sad that adds up to 100%.</p></li>
+  </ol>
+</section>
+
+<section class="wrap sect" id="about"><h2 class="serif">About the model</h2>
+  <div class="grid2">
+    <div class="card"><h3 class="sh">Model facts</h3><div id="facts" class="facts"><p class="note">Loading…</p></div></div>
+    <div class="card"><h3 class="sh">Tips for better results</h3>
+      <ul class="tips"><li>Use a quiet room and keep the microphone close.</li><li>Speak naturally for 3–4 seconds. Very short clips (under about 1 s) are rejected.</li><li>One speaker per clip, with no music in the background.</li><li>The six emotions and the sample files follow the CREMA-D dataset, so acted English speech will probably work best.</li></ul>
+      <p class="note">Emotion estimates from voice are imprecise and meant for learning and demonstration. They are not a way to judge a person's mental state.</p></div>
+  </div>
+</section>
+</main>
+<footer class="foot">Speech Emotion Recognition · FastAPI, TensorFlow and Librosa</footer>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+</body>
+</html>
